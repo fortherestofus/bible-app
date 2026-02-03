@@ -1,0 +1,237 @@
+/* API.Bible Combined Styles
+ * This file combines essential styles from main.css and scripture.css
+ * from API.Bible to enhance the Bible reading experience
+ */
+
+/* Import fonts used by API.Bible */
+@import url("https://fonts.googleapis.com/css?family=Libre+Baskerville:400,700");
+
+/* Container for scripture content with API.Bible styling */
+.eb-container {
+  font-size: 18px;
+  font-family: "Libre Baskerville", serif;
+  line-height: 1.5;
+  color: var(--text-color);
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Chapter styling */
+.eb-container .c {
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.3em;
+  margin-bottom: 1rem;
+}
+
+/* Chapter alternate text styling */
+.eb-container .ca {
+  font-style: italic;
+  font-weight: normal;
+  color: var(--secondary-text);
+}
+
+.eb-container .ca:before {
+  content: "(";
+}
+
+.eb-container .ca:after {
+  content: ")" !important;
+}
+
+/* Chapter label styling */
+.eb-container .cl {
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Chapter description styling */
+.eb-container .cd {
+  margin-left: 1em;
+  margin-right: 1em;
+  font-style: italic;
+  color: var(--secondary-text);
+}
+
+/* Verse number styling */
+.eb-container sup[class^=v] {
+  color: var(--secondary-text);
+  font-size: .7em;
+  letter-spacing: -.03em;
+  vertical-align: 0.25em;
+  line-height: 0;
+  font-family: "Helvetica", sans-serif;
+  font-weight: bold;
+  top: inherit;
+}
+
+.eb-container sup[class^=v]:after {
+  content: "\a0";
+}
+
+/* Footnote styling */
+.eb-container .notelink {
+  text-decoration: underline;
+  padding: .1em;
+  color: var(--secondary-text);
+}
+
+.eb-container .notelink sup {
+  font-size: .7em;
+  letter-spacing: -.03em;
+  vertical-align: 0.25em;
+  line-height: 0;
+  font-family: "Helvetica", sans-serif;
+  font-weight: bold;
+}
+
+/* Paragraph styling */
+.eb-container [class^=p] {
+  text-indent: 1em;
+  margin-bottom: 1rem;
+}
+
+/* Poetry styling */
+.eb-container [class^=q] {
+  display: block;
+  margin-left: 1em;
+  margin-right: 1em;
+  margin-bottom: 0.5em;
+  font-style: italic;
+}
+
+.eb-container .q2 {
+  margin-left: 2em;
+}
+
+.eb-container .q3 {
+  margin-left: 3em;
+}
+
+/* Section heading styling */
+.eb-container [class^=s] {
+  font-weight: bold;
+  text-align: center;
+  margin: 1.5rem 0 1rem 0;
+  color: var(--text-color);
+}
+
+/* Words of Jesus styling */
+.eb-container .wj {
+  color: #B22222; /* Dark red for words of Jesus */
+  font-weight: 500;
+}
+
+/* List styling */
+.eb-container [class^=li] {
+  padding-left: 1em;
+  text-indent: -1em;
+  margin-left: 1em;
+  margin-right: 0;
+  margin-bottom: 0.5em;
+}
+
+/* Enhanced verse container styling */
+.verse-container {
+  margin-bottom: 1rem;
+  position: relative;
+  text-align: justify;
+  hyphens: auto;
+  display: inline;
+}
+
+.verse-number {
+  font-size: 0.75em;
+  color: var(--secondary-text);
+  margin-right: 6px;
+  font-weight: 600;
+  user-select: none;
+  -webkit-user-select: none;
+  vertical-align: 0.25em;
+}
+
+.verse-text {
+  font-size: 1.1em;
+  line-height: 1.8;
+  position: relative;
+  cursor: pointer;
+  display: inline;
+}
+
+/* Responsive container for Bible content */
+.bible-content {
+  font-family: "Libre Baskerville", "Roboto", -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.8;
+  color: var(--text-color);
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Passage header styling */
+.passage-header {
+  font-family: "Libre Baskerville", serif;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: var(--text-color);
+}
+
+/* Highlight styling */
+.highlight {
+  border-radius: 2px;
+  padding: 2px 0;
+  transition: background-color 0.2s;
+}
+
+/* Context menu styling from API.Bible */
+.context-menu {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 0.5rem;
+  z-index: 1000;
+}
+
+.color-picker {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.color-option {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.color-option:hover {
+  transform: scale(1.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .eb-container {
+    font-size: 16px;
+    padding: 0.5rem;
+  }
+  
+  .passage-header {
+    font-size: 1.5rem;
+  }
+  
+  .context-menu {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 300px;
+  }
+}

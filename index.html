@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bible</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="scripture-styles.css">
+    <link rel="stylesheet" href="api-bible-styles.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="home-styles.css">
+</head>
+
+<body class="light-theme">
+    <!-- Home View -->
+    <div id="home-view" class="view hidden">
+        <header class="home-header">
+            <h1>Home</h1>
+            <div class="profile-icon">
+                <span class="material-icons">account_circle</span>
+            </div>
+        </header>
+
+        <div class="home-content">
+            <!-- Tabs -->
+            <div class="home-tabs">
+                <button class="home-tab active" data-home-tab="today">Today</button>
+                <button class="home-tab" data-home-tab="bookmarks">Bookmarks</button>
+            </div>
+
+            <!-- Today Tab Content -->
+            <div id="tab-today" class="tab-content active">
+                <div class="greeting-container">
+                    <h2>Good Morning</h2>
+                    <p class="date-display">Sunday, Feb 1</p>
+                </div>
+
+                <!-- Verse of the Day Card -->
+                <div class="vod-card">
+                    <div class="vod-image">
+                        <!-- Placeholder Gradient/Image -->
+                    </div>
+                    <div class="vod-content">
+                        <span class="vod-label">Verse of the Day</span>
+                        <h3 class="vod-reference">Luke 1:46-47</h3>
+                        <p class="vod-text">"And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced
+                            in God my Saviour."</p>
+                        <div class="vod-actions">
+                            <button class="icon-button small"><span class="material-icons">share</span></button>
+                            <button class="icon-button small"><span
+                                    class="material-icons">bookmark_border</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookmarks Tab Content -->
+            <div id="tab-bookmarks" class="tab-content hidden">
+                <div class="empty-state">
+                    <span class="material-icons large">bookmarks</span>
+                    <p>Your highlighted verses will appear here.</p>
+                </div>
+                <div id="bookmarks-list">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reading View -->
+    <div id="reading-view" class="view active">
+        <header id="reading-header" class="minimal-header">
+            <button id="nav-pill" class="header-book-selector">
+                <span id="current-ref-display">Genesis 1</span>
+                <span class="material-icons small">arrow_drop_down</span>
+            </button>
+            <div class="actions">
+                <button id="theme-toggle" class="icon-button">
+                    <span class="material-icons">dark_mode</span>
+                </button>
+                <button id="settings-toggle" class="icon-button">
+                    <span class="material-icons">settings</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="bible-content" class="bible-content">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading Bible...</p>
+            </div>
+        </main>
+
+        <!-- Next/Prev Chapter buttons can be inline or floating at bottom right? 
+             User didn't specify, but floating pill had them. 
+             Let's keep them as floating buttons or just rely on swipe/bottom?
+             For now, let's remove the pill container. 
+             Maybe add Floating Action Buttons for Prev/Next? 
+             Or simpler: Just tap sides? 
+             Let's keep it simple for now as requested "Unobstructed".
+        -->
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-item" data-view="home">
+            <span class="material-icons">home</span>
+            <span class="label">Home</span>
+        </button>
+        <button class="nav-item active" data-view="bible">
+            <span class="material-icons">menu_book</span>
+            <span class="label">Bible</span>
+        </button>
+        <button class="nav-item" data-view="plans">
+            <span class="material-icons">check_circle_outline</span>
+            <span class="label">Plans</span>
+        </button>
+        <button class="nav-item" data-view="discover">
+            <span class="material-icons">search</span>
+            <span class="label">Discover</span>
+        </button>
+    </nav>
+
+    <!-- Navigation Modal (Books & Chapters) -->
+    <div id="nav-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Book</h2>
+                <button id="close-nav-modal" class="icon-button">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="books">Books</button>
+                <button class="nav-tab" data-tab="chapters">Chapters</button>
+            </div>
+            <div id="books-list" class="list-container active">
+                <!-- Book list populated via JS -->
+            </div>
+            <div id="chapters-grid" class="grid-container hidden">
+                <!-- Chapter grid populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Highlights Context Menu -->
+    <div id="context-menu" class="context-menu hidden">
+        <div class="color-picker">
+            <button class="color-option" data-color="var(--highlight-yellow)" aria-label="Yellow"></button>
+            <button class="color-option" data-color="var(--highlight-green)" aria-label="Green"></button>
+            <button class="color-option" data-color="var(--highlight-blue)" aria-label="Blue"></button>
+            <button class="color-option" data-color="var(--highlight-pink)" aria-label="Pink"></button>
+            <button class="color-option" data-color="var(--highlight-purple)" aria-label="Purple"></button>
+            <div class="separator" style="width: 1px; height: 24px; background: var(--divider); margin: 0 4px;"></div>
+            <button id="copy-text" class="icon-button small" aria-label="Copy">
+                <span class="material-icons">content_copy</span>
+            </button>
+            <button id="remove-highlight" class="icon-button small" aria-label="Remove Highlight">
+                <span class="material-icons">format_color_reset</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="bible-data.js"></script>
+    <script src="storage.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
