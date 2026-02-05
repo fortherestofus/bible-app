@@ -17,10 +17,24 @@
     <link rel="stylesheet" href="scripture-styles.css">
     <link rel="stylesheet" href="api-bible-styles.css">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="home-styles.css">
+    <link rel="stylesheet" href="home-cards.css">
+    <link rel="stylesheet" href="splash.css">
 </head>
 
 <body class="light-theme">
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo">
+            <img src="resources/images/branding/logo-white.png" alt="InSpiritInTruth" class="splash-brand-logo">
+        </div>
+        <div class="splash-loader">
+            <div class="loading-bar-container">
+                <div class="loading-bar"></div>
+            </div>
+            <span class="splash-quote">John 4:24</span>
+        </div>
+    </div>
+
     <!-- Home View -->
     <div id="home-view" class="view hidden">
         <header class="home-header">
@@ -44,20 +58,53 @@
                     <p class="date-display">Sunday, Feb 1</p>
                 </div>
 
-                <!-- Verse of the Day Card -->
-                <div class="vod-card">
-                    <div class="vod-image">
-                        <!-- Placeholder Gradient/Image -->
+                <!-- Card Grid Layout -->
+                <div class="card-grid">
+                    <!-- Verse of the Day Card (Hero) -->
+                    <div class="vod-card">
+                        <div class="vod-bg"></div>
+                        <div class="vod-overlay"></div>
+                        <div class="vod-content">
+                            <div class="vod-label-chip">
+                                <span>Verse of the Day</span>
+                            </div>
+                            <h3 class="vod-reference">Luke 1:46-47</h3>
+                            <p class="vod-text">"And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour."</p>
+                            
+                            <div class="vod-actions">
+                                <button class="action-pill" aria-label="Share">
+                                    <span class="material-icons">share</span>
+                                </button>
+                                <button class="action-pill" aria-label="Bookmark">
+                                    <span class="material-icons">bookmark_border</span>
+                                </button>
+                                <button class="action-pill" aria-label="Read Chapter">
+                                    <span class="material-icons">menu_book</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="vod-content">
-                        <span class="vod-label">Verse of the Day</span>
-                        <h3 class="vod-reference">Luke 1:46-47</h3>
-                        <p class="vod-text">"And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced
-                            in God my Saviour."</p>
-                        <div class="vod-actions">
-                            <button class="icon-button small"><span class="material-icons">share</span></button>
-                            <button class="icon-button small"><span
-                                    class="material-icons">bookmark_border</span></button>
+
+                    <!-- Random Inspiration Card -->
+                    <div class="inspiration-card">
+                        <div class="inspiration-header">
+                            <span class="material-icons inspiration-icon">auto_awesome</span>
+                            <span class="inspiration-title">Daily Wisdom</span>
+                        </div>
+                        <div id="daily-quote-container">
+                            <p class="quote-text">"He is no fool who gives what he cannot keep to gain what he cannot lose."</p>
+                            <span class="quote-author">Jim Elliot</span>
+                        </div>
+                    </div>
+
+                    <!-- Highlights Section -->
+                    <div class="highlights-section">
+                        <h3 class="section-title">Recent Highlights</h3>
+                        <div id="home-highlights-list" class="highlights-mini-list">
+                            <!-- Populated via JS -->
+                             <div class="empty-state" style="padding: 20px;">
+                                <p style="font-size: 13px;">No highlights yet.</p>
+                            </div>
                         </div>
                     </div>
                 </div>

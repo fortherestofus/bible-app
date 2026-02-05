@@ -1,78 +1,109 @@
+/* Modern Premium Splash Screen */
+:root {
+    --splash-bg: #0a0a0a;
+    --splash-text: #ffffff;
+    --splash-accent: #D4AF37; /* Metallic Gold */
+    --splash-sub: #888888;
+}
+
 #splash-screen {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: #000;
+    background-color: var(--splash-bg);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 9999;
+    z-index: 10000;
     opacity: 1;
-    transition: opacity 0.5s ease-out;
+    visibility: visible;
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
 }
 
 #splash-screen.hidden {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
 }
 
-.bible-icon {
-    width: 80px;
-    height: 80px;
-    background-color: #D32F2F;
-    border-radius: 15px;
+/* Logo Container */
+.splash-logo {
     display: flex;
     justify-content: center;
     align-items: center;
-    color: white;
-    font-weight: bold;
-    font-size: 14px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.version-text {
-    color: #666;
-    font-size: 14px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    position: absolute;
-    bottom: 40px;
+.splash-brand-logo {
+    width: 220px; /* Adjust based on logo aspect ratio */
+    height: auto;
+    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
+    animation: breathe 4s infinite ease-in-out;
 }
 
-.loading-dots {
+/* Tagline / Loading */
+.splash-loader {
+    margin-top: 40px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    margin-top: 20px;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.5s forwards;
 }
 
-.dot {
-    width: 8px;
-    height: 8px;
-    background-color: #666;
-    border-radius: 50%;
-    animation: pulse 1.4s infinite ease-in-out;
+.loading-bar-container {
+    width: 120px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
 }
 
-.dot:nth-child(2) {
-    animation-delay: 0.2s;
+.loading-bar {
+    width: 100%;
+    height: 100%;
+    background: var(--splash-text);
+    transform: translateX(-100%);
+    animation: loadProgress 2s ease-in-out infinite;
 }
 
-.dot:nth-child(3) {
-    animation-delay: 0.4s;
+.splash-quote {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--splash-sub);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 16px;
 }
 
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(0.3);
-        opacity: 0.3;
+/* Animations */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
     }
-    50% {
-        transform: scale(1);
+    to {
         opacity: 1;
+        transform: translateY(0);
     }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255,255,255,0.2)); }
+    50% { transform: scale(1.05); filter: drop-shadow(0 0 25px rgba(255,255,255,0.5)); }
+}
+
+@keyframes loadProgress {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(0%); }
+    100% { transform: translateX(100%); }
 }

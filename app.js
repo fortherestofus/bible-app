@@ -43,6 +43,17 @@ let state = {
 const API_KEY = 'e5203414570bf9213090038fd1d0acb0';
 const BIBLE_ID = '06125adad2d5898a-01'; // NET Bible (or ASV/KJV if NET unavailable via this specific ID, strictly speaking ID 06125... is ASV in some docs, but we'll use what worked)
 
+// Mock Quotes Data
+const quotes = [
+    { text: "He is no fool who gives what he cannot keep to gain what he cannot lose.", author: "Jim Elliot" },
+    { text: "Faith does not eliminate questions. But faith knows where to take them.", author: "Elisabeth Elliot" },
+    { text: "God never said that the journey would be easy, but He did say that the arrival would be worthwhile.", author: "Max Lucado" },
+    { text: "The will of God will not take you where the grace of God will not protect you.", author: "Billy Graham" },
+    { text: "True humility is not thinking less of yourself; it is thinking of yourself less.", author: "C.S. Lewis" },
+    { text: "Darkness cannot drive out darkness: only light can do that. Hate cannot drive out hate: only love can do that.", author: "Martin Luther King Jr." },
+    { text: "Aim at heaven and you will get earth thrown in. Aim at earth and you get neither.", author: "C.S. Lewis" }
+];
+
 // Initialize
 async function init() {
     loadTheme();
@@ -59,6 +70,20 @@ async function init() {
     // Load Initial Content
     await fetchBooks(); // We need book data for navigation
     loadChapter(state.currentBook, state.currentChapter);
+    loadHomeContent();
+    updateHomeDate(); // Ensure date is fresh
+
+    // Hide Splash Screen (After delay for branding)
+
+    // Hide Splash Screen (After delay for branding)
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+            splash.classList.add('hidden');
+            // Optional: Remove from DOM after transition
+            setTimeout(() => splash.remove(), 800); 
+        }
+    }, 2500);
 }
 
 document.addEventListener('DOMContentLoaded', init);
@@ -143,17 +168,60 @@ function loadBookmarks() {
         `;
 
         item.addEventListener('click', () => {
-            // Navigate to this highlight
-            if (hl.book !== state.currentBook || hl.chapter !== state.currentChapter) {
-                state.currentBook = hl.book;
-                state.currentChapter = hl.chapter;
-                loadChapter(state.currentBook, state.currentChapter);
-            }
-            switchView('bible');
+             // Navigate to this highlight
+             navigateToHighlight(hl);
         });
 
         list.appendChild(item);
     });
+}
+
+function navigateToHighlight(hl) {
+    if (hl.book !== state.currentBook || hl.chapter !== state.currentChapter) {
+        state.currentBook = hl.book;
+        state.currentChapter = hl.chapter;
+        loadChapter(state.currentBook, state.currentChapter);
+    }
+    switchView('bible');
+}
+
+function loadHomeContent() {
+    // 1. Random Quote
+    const quoteContainer = document.getElementById('daily-quote-container');
+    if (quoteContainer) {
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        quoteContainer.innerHTML = `
+            <p class="quote-text">"${randomQuote.text}"</p>
+            <span class="quote-author">${randomQuote.author}</span>
+        `;
+    }
+
+    // 2. Recent Highlights (Mini List)
+    const hlList = document.getElementById('home-highlights-list');
+    if (hlList && state.highlights.length > 0) {
+        hlList.innerHTML = '';
+        // Take top 3 most recent
+        const recent = [...state.highlights]
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+            .slice(0, 3);
+        
+        recent.forEach(hl => {
+            const card = document.createElement('div');
+            card.className = 'highlight-mini-card';
+            card.onclick = () => navigateToHighlight(hl);
+            card.innerHTML = `
+                <div class="highlight-ref">${hl.book} ${hl.chapter}</div>
+                <div class="highlight-snippet">${hl.text}</div>
+            `;
+            hlList.appendChild(card);
+        });
+    } else if (hlList) {
+         hlList.innerHTML = `
+             <div class="empty-state" style="padding: 20px;">
+                <p style="font-size: 13px;">No highlights yet. Start reading!</p>
+            </div>
+         `;
+    }
 }
 
 // =========================================
@@ -735,227 +803,90 @@ function removeHighlight() {
 }
 
 function copyToClipboard() {
-    let textToCopy = "";
-    let reference = "";
+    if (!state.selectedVerses || state.selectedVerses.size === 0) return;
 
-    const versesToCopy = [];
-
-    // 1. If currently in "Edit Mode" (single highlight clicked)
-    if (state.selection && state.selection.highlightId) {
-        const h = state.highlights.find(x => x.id == state.selection.highlightId);
-        if (h) {
-            // We need to parse the text or find the range again.
-            // Stored highlight has 'text' but it might be just "VERSE X".
-            // Let's get actual text from DOM.
-            // Or rely on Selected Verses if we populated it?
-            // In handleHighlightClick we didn't fully populate selectedVerses map...
-            // Let's try to identify the verse number from the highlight or surrounding.
-            // Actually, simplest is: if highlight object has text content? 
-            // Currently getting 'VERSE X'.
-            // We need real text.
-            // Let's assume user selected via Verse Selection (which populates selectedVerses).
-        }
-    }
-
-    // 2. Use selectedVerses
-    if (state.selectedVerses && state.selectedVerses.size > 0) {
-        const sortedVerses = Array.from(state.selectedVerses).sort((a, b) => parseInt(a) - parseInt(b));
-
-        sortedVerses.forEach(vNum => {
-            // Get text from DOM
-            const range = getVerseRange(vNum);
-            if (range) {
-                // Clone range to get text
-                // Wait, getVerseRange returns offsets.
-                // Need to extract text from those offsets.
-                // This is expensive. 
-                // Simpler: Find the `startSpan` (verse number) and iterate text siblings until next verse.
-                const allVerses = Array.from(elements.bibleContent.querySelectorAll('[data-number]'));
-                const vSpan = allVerses.find(v => v.dataset.number === vNum);
-                if (vSpan) {
-                    let vText = "";
-                    let sib = vSpan.nextSibling;
-                    while (sib) {
-                        if (sib.nodeType === 3) vText += sib.textContent; // Text
-                        else if (sib.dataset && sib.dataset.number) break; // Next verse
-                        else if (sib.nodeType === 1) vText += sib.textContent; // Other elements (red letter etc)
-
-                        sib = sib.nextSibling;
-                    }
-
-                    // Clean up text
-                    vText = vText.replace(/\s+/g, ' ').trim();
-                    if (textToCopy) textToCopy += "\n";
-                    textToCopy += `[${vNum}] ${vText}`;
-                }
-            }
-        });
-
-        // Format Reference
-        if (sortedVerses.length > 0) {
-            const vRange = (sortedVerses.length > 1)
-                ? `${sortedVerses[0]}-${sortedVerses[sortedVerses.length - 1]}`
-                : sortedVerses[0];
-            reference = `${state.currentBook} ${state.currentChapter}:${vRange}`;
-        }
-    }
-
-    if (textToCopy) {
-        const fullText = `${textToCopy}\n\n${reference}`;
-        navigator.clipboard.writeText(fullText).then(() => {
-            // Optional: Show "Copied" toast
-            console.log("Copied:", fullText);
-            hideContextMenu();
-        }).catch(err => {
-            console.error('Failed to copy text: ', err);
-        });
-    }
-}
-
-// Core Rendering Logic
-function getVerseRange(verseNum) {
-    // Finds global start/end offsets for a verse
-    const allVerses = Array.from(elements.bibleContent.querySelectorAll('[data-number]'));
-    const startSpan = allVerses.find(v => v.dataset.number === verseNum);
-    if (!startSpan) return null;
-
-    const walker = document.createTreeWalker(elements.bibleContent, NodeFilter.SHOW_TEXT, null, false);
-    let currentOffset = 0;
-    let startFound = false;
-    let start = -1;
-    let end = -1;
-
-    let node;
-    while (node = walker.nextNode()) {
-        const len = node.length;
-
-        // Logic:
-        // We want to capture text that belongs to the verse.
-        // The verse starts immediately AFTER the startSpan (verse number).
-        // If the text node is INSIDE the startSpan, it's the verse number itself -> SKIP (or include if user wants, but usually we skip underlining number).
-        // Let's SKIP the number itself for cleaner aesthetics.
-
-        const isInsideStartSpan = startSpan.contains(node);
-
-        // Check if we are past the startSpan
-        // If we are NOT inside startSpan, AND startSpan precedes node -> We are in verse text.
-        const isAfterStartSpan = (startSpan.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
-
-        if (!startFound) {
-            if (isAfterStartSpan && !isInsideStartSpan) {
-                startFound = true;
-                start = currentOffset;
-            }
-        }
-
-        if (startFound) {
-            // Check boundaries for Next Verse
-            const idx = allVerses.indexOf(startSpan);
-            const nextSpan = (idx < allVerses.length - 1) ? allVerses[idx + 1] : null;
-
-            if (nextSpan) {
-                // If we hit the next verse number (inside or after)
-                if (nextSpan.contains(node) || (nextSpan.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-                    end = currentOffset;
-                    return { start, end };
-                }
-            }
-        }
-
-        currentOffset += len;
-    }
-
-    if (startFound && end === -1) return { start, end: currentOffset };
-    return null;
-}
-
-function getVerseOverlays(book, chapter) {
-    // Returns array of {start, end, type: 'highlight'|'selection', color?}
-    const overlays = [];
-
-    // 1. Existing Highlights
-    const currentHighlights = state.highlights.filter(h => h.book === book && h.chapter === chapter);
-    currentHighlights.forEach(h => {
-        overlays.push({ start: h.start, end: h.end, type: 'highlight', color: h.color, id: h.id });
+    const verses = Array.from(state.selectedVerses).sort((a,b) => parseInt(a) - parseInt(b));
+    let fullText = `${state.currentBook} ${state.currentChapter}\n`;
+    
+    verses.forEach(vNum => {
+         const range = getVerseRange(vNum);
+         if (range) {
+             fullText += `[${vNum}] ${range.text}\n`;
+         }
     });
 
-    // 2. Active Selections
-    if (state.selectedVerses) {
-        state.selectedVerses.forEach(vNum => {
-            const range = getVerseRange(vNum);
-            if (range) {
-                overlays.push({ start: range.start, end: range.end, type: 'selection' });
-            }
-        });
+    navigator.clipboard.writeText(fullText).then(() => {
+        alert("Verses copied to clipboard!");
+        state.selectedVerses.clear();
+        applyHighlights(state.currentBook, state.currentChapter);
+        hideContextMenu();
+    });
+}
+
+function getVerseRange(vNum) {
+    const verseNumEl = elements.bibleContent.querySelector(`[data-number="${vNum}"]`);
+    if (!verseNumEl) return null;
+
+    // API.Bible HTML structure:
+    // The text for verse N is everything until the next verse number (or end of container)
+    // We can simulate this by getting all text nodes until the next .verse-number
+
+    let text = "";
+    let curr = verseNumEl.nextSibling;
+    while(curr && ! (curr.nodeType === 1 && curr.classList.contains('verse-number'))) {
+        text += curr.textContent;
+        curr = curr.nextSibling;
     }
 
-    return overlays;
+    // Offset in current passage (very simple/hacky for now, better to use character offsets if available)
+    // But since we just need to identify the verse, this is okay for mock/simple implementation.
+    return {
+        start: vNum, // Use verse number as logical index
+        end: vNum,
+        text: text.trim()
+    };
 }
 
 function applyHighlights(book, chapter) {
-    // 1. Flatten DOM (Remove existing spans)
-    const spans = elements.bibleContent.querySelectorAll('.highlighted, .verse-selected');
-    spans.forEach(span => {
-        const parent = span.parentNode;
-        while (span.firstChild) parent.insertBefore(span.firstChild, span);
-        parent.removeChild(span);
-        parent.normalize();
+    // 1. Clear UI Selections first (The dotted underlines)
+    const elementsToClear = elements.bibleContent.querySelectorAll('.verse-selected, .selected');
+    elementsToClear.forEach(el => {
+        el.classList.remove('verse-selected', 'selected');
+        el.style.textDecoration = 'none';
     });
 
-    // 2. Get overlays to apply
-    let overlays = getVerseOverlays(book, chapter);
-    if (overlays.length === 0) return;
+    // 2. Clear Existing Highlight Wrappers
+    // To re-render highlights cleanly, we might need to strip existing wrappers if we use them.
+    // However, for this version, we will dynamically apply styles to the existing DOM.
 
-    // Sort by start desc
-    overlays.sort((a, b) => b.start - a.start);
+    // 3. Apply Saved Highlights
+    const currentHighlights = state.highlights.filter(h => h.book === book && h.chapter === chapter);
+    currentHighlights.forEach(hl => {
+        // hl.start is the verse number in our simplified logic
+        const target = elements.bibleContent.querySelector(`[data-number="${hl.start}"]`);
+        if (target) {
+            // Apply background to the following text nodes
+            // Simplified: Highlight the verse number itself and the container?
+            // Better: Find the text following the number.
+            
+            // For now, let's wrap the verse text or just set background on the parent?
+            // API.Bible usually has things in <p> tags.
+            // Let's just color the verse number and next sibling for now.
+            target.style.backgroundColor = hl.color;
+            target.classList.add('highlighted');
+            target.dataset.id = hl.id;
+        }
+    });
 
-    // 3. Map Text Nodes
-    const walker = document.createTreeWalker(elements.bibleContent, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    let currentGlobalOffset = 0;
-    const textNodes = [];
-    while ((node = walker.nextNode())) {
-        textNodes.push({ node: node, start: currentGlobalOffset, end: currentGlobalOffset + node.length });
-        currentGlobalOffset += node.length;
+    // 4. Apply Current Selection Visuals
+    if (state.selectedVerses) {
+        state.selectedVerses.forEach(vNum => {
+            const el = elements.bibleContent.querySelector(`[data-number="${vNum}"]`);
+            if (el) {
+                el.classList.add('verse-selected');
+                el.style.textDecoration = 'underline dotted var(--text-primary) 2px';
+                el.style.textUnderlineOffset = '4px';
+            }
+        });
     }
-
-    // 4. Apply Overlays
-    overlays.forEach(overlay => {
-        // Find relevant nodes
-        const affected = textNodes.filter(tn => (overlay.start < tn.end && overlay.end > tn.start));
-        if (affected.length === 0) return;
-
-        // Wrap
-        const nodesToWrap = [];
-
-        // Calculate ranges inside nodes
-        affected.forEach(tn => {
-            const s = Math.max(tn.start, overlay.start) - tn.start;
-            const e = Math.min(tn.end, overlay.end) - tn.start;
-            if (e > s) {
-                nodesToWrap.push({ node: tn.node, start: s, end: e });
-            }
-        });
-
-        nodesToWrap.forEach(segment => {
-            try {
-                const r = document.createRange();
-                r.setStart(segment.node, segment.start);
-                r.setEnd(segment.node, segment.end);
-
-                const span = document.createElement('span');
-                if (overlay.type === 'highlight') {
-                    span.className = 'highlighted';
-                    span.style.backgroundColor = overlay.color;
-                    span.dataset.id = overlay.id;
-                } else {
-                    span.className = 'verse-selected';
-                }
-
-                r.surroundContents(span);
-            } catch (e) {
-                console.warn("Overlay wrap error", e);
-            }
-        });
-    });
 }
